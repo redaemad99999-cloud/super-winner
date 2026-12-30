@@ -1,0 +1,724 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة الأدمن المتكاملة | نَشْر بلس</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { cairo: ['Cairo', 'sans-serif'] },
+                    colors: {
+                        brandDark: '#0f172a',
+                        brandBlue: '#1877F2',
+                        brandIndigo: '#4f46e5',
+                        vodafoneRed: '#E60000'
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Cairo', sans-serif; background-color: #f1f5f9; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #e2e8f0; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 10px; }
+    </style>
+</head>
+<body class="text-slate-800 min-h-screen flex flex-col">
+
+    <!-- شاشة تسجيل دخول الأدمن -->
+    <div id="adminLoginOverlay" class="fixed inset-0 z-50 bg-brandDark/95 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full shadow-2xl overflow-hidden p-6 space-y-5">
+            <div class="text-center space-y-2">
+                <div class="w-14 h-14 mx-auto rounded-2xl bg-gradient-to-tr from-indigo-600 to-cyan-400 flex items-center justify-center shadow-lg">
+                    <i class="fa-solid fa-shield-halved text-white text-2xl"></i>
+                </div>
+                <h2 class="font-extrabold text-xl text-slate-900">دخول الأدمن</h2>
+                <p class="text-xs font-semibold text-slate-500">أدخل كلمة المرور للوصول إلى لوحة التحكم</p>
+            </div>
+            <form id="adminLoginForm" class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور</label>
+                    <input type="password" id="adminPasswordInput" required placeholder="الافتراضية: admin123" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-brandIndigo">
+                    <p id="loginErrorMsg" class="hidden text-xs font-bold text-rose-600 mt-1.5">كلمة المرور غير صحيحة!</p>
+                </div>
+                <button type="submit" class="w-full bg-brandIndigo hover:bg-indigo-700 text-white font-extrabold text-sm py-3 rounded-xl shadow transition cursor-pointer">
+                    تسجيل الدخول
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- الشريط العلوي -->
+    <header class="bg-brandDark text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-cyan-400 flex items-center justify-center shadow-md">
+                    <i class="fa-solid fa-shield-halved text-white text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="font-extrabold text-lg sm:text-xl leading-none">لوحة الأدمن <span class="text-cyan-400">| نَشْر بلس</span></h1>
+                    <p class="text-[11px] text-slate-400 font-medium mt-0.5">إدارة متكاملة للجروبات، الحسابات، الدفع، والإعدادات</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2">
+                <a href="index.html" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-2 rounded-xl border border-slate-700 text-xs font-bold transition">
+                    <i class="fa-solid fa-arrow-up-right-from-square text-cyan-400"></i>
+                    <span class="hidden sm:inline">صفحة المستخدم</span>
+                </a>
+                <button type="button" id="adminLogoutBtn" class="flex items-center gap-1.5 bg-rose-600/20 hover:bg-rose-600 text-rose-300 hover:text-white px-3 py-2 rounded-xl border border-rose-500/30 text-xs font-bold transition cursor-pointer">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    <span class="hidden sm:inline">خروج</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+        <!-- الإحصائيات -->
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-blue-50 text-brandBlue flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-users-rectangle"></i></div>
+                <div><p class="text-[11px] font-semibold text-slate-500">إجمالي الجروبات</p><h3 id="statTotalGroups" class="text-xl font-extrabold text-slate-900">0</h3></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-circle-check"></i></div>
+                <div><p class="text-[11px] font-semibold text-slate-500">الجروبات النشطة</p><h3 id="statActiveGroups" class="text-xl font-extrabold text-emerald-600">0</h3></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-indigo-50 text-brandIndigo flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-users"></i></div>
+                <div><p class="text-[11px] font-semibold text-slate-500">الحسابات المسجلة</p><h3 id="statTotalUsers" class="text-xl font-extrabold text-brandIndigo">0</h3></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-clock"></i></div>
+                <div><p class="text-[11px] font-semibold text-slate-500">طلبات دفع معلقة</p><h3 id="statPendingPayments" class="text-xl font-extrabold text-amber-600">0</h3></div>
+            </div>
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200 flex items-center gap-3 col-span-2 lg:col-span-1">
+                <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg shrink-0"><i class="fa-solid fa-paper-plane"></i></div>
+                <div><p class="text-[11px] font-semibold text-slate-500">عمليات النشر</p><h3 id="statLogs" class="text-xl font-extrabold text-cyan-700">0</h3></div>
+            </div>
+        </section>
+
+        <!-- التبويبات -->
+        <div class="flex flex-wrap gap-2 border-b border-slate-200 pb-3">
+            <button type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-brandDark text-white shadow cursor-pointer" data-tab="groupsTab">
+                <i class="fa-solid fa-layer-group ml-1.5"></i>الجروبات
+            </button>
+            <button type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" data-tab="usersTab">
+                <i class="fa-solid fa-users ml-1.5"></i>الحسابات المسجلة (<span id="tabUsersCount">0</span>)
+            </button>
+            <button type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" data-tab="paymentsTab">
+                <i class="fa-solid fa-wallet ml-1.5"></i>طلبات الدفع
+            </button>
+            <button type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" data-tab="logsTab">
+                <i class="fa-solid fa-list-check ml-1.5"></i>سجل النشر
+            </button>
+            <button type="button" class="tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer" data-tab="settingsTab">
+                <i class="fa-solid fa-gear ml-1.5"></i>الإعدادات
+            </button>
+        </div>
+
+        <!-- 1. إدارة الجروبات -->
+        <section id="groupsTab" class="tab-content grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <div class="lg:col-span-4 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex items-center justify-between">
+                    <div class="flex items-center gap-2"><i class="fa-solid fa-plus-circle text-brandBlue"></i><h2 id="groupFormTitle" class="font-bold text-slate-800 text-base">إضافة جروب جديد</h2></div>
+                    <button type="button" id="cancelEditGroupBtn" class="hidden text-xs font-bold text-slate-500 hover:text-rose-600 cursor-pointer">إلغاء التعديل</button>
+                </div>
+                <form id="addGroupForm" class="p-5 space-y-4">
+                    <input type="hidden" id="editGroupId" value="">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">اسم الجروب <span class="text-rose-500">*</span></label>
+                        <input type="text" id="gName" required placeholder="مثال: جروب التسويق الإلكتروني" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-brandBlue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">المنصة</label>
+                        <select id="gPlatform" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-brandBlue bg-white">
+                            <option value="facebook">فيسبوك (Facebook)</option>
+                            <option value="telegram">تليجرام (Telegram)</option>
+                            <option value="whatsapp">واتساب (WhatsApp)</option>
+                            <option value="linkedin">لينكدإن (LinkedIn)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">عدد الأعضاء (اختياري)</label>
+                        <input type="text" id="gMembers" placeholder="مثال: 50K عضو" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold outline-none focus:border-brandBlue">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رابط الجروب</label>
+                        <input type="url" id="gUrl" dir="ltr" placeholder="https://..." class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-semibold text-left outline-none focus:border-brandBlue">
+                    </div>
+                    <button type="submit" id="saveGroupBtn" class="w-full bg-brandBlue hover:bg-blue-700 text-white font-extrabold text-sm py-3 rounded-xl shadow transition flex items-center justify-center gap-2 cursor-pointer">
+                        <i class="fa-solid fa-plus"></i><span>إضافة ونشر للمستخدمين</span>
+                    </button>
+                </form>
+            </div>
+
+            <div class="lg:col-span-8 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+                <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-table-list text-brandIndigo"></i><span>الجروبات المسجلة</span></h2>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <input type="text" id="groupSearchInput" placeholder="بحث باسم الجروب..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold outline-none focus:border-brandBlue">
+                        <select id="groupPlatformFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white outline-none">
+                            <option value="all">كل المنصات</option>
+                            <option value="facebook">فيسبوك</option>
+                            <option value="telegram">تليجرام</option>
+                            <option value="whatsapp">واتساب</option>
+                            <option value="linkedin">لينكدإن</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-right text-sm">
+                        <thead class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-200">
+                            <tr>
+                                <th class="px-4 py-3">الجروب</th>
+                                <th class="px-4 py-3">المنصة</th>
+                                <th class="px-4 py-3">الأعضاء</th>
+                                <th class="px-4 py-3">الحالة</th>
+                                <th class="px-4 py-3 text-center">إجراءات</th>
+                            </tr>
+                        </thead>
+                        <tbody id="adminGroupsTable" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. الحسابات المسجلة (جوجل وفيسبوك) -->
+        <section id="usersTab" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-users text-brandBlue"></i><h2 class="font-bold text-slate-800 text-base">الحسابات المسجلة (Google / Facebook)</h2></div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <input type="text" id="userSearchInput" placeholder="بحث بالاسم أو الإيميل..." class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold outline-none focus:border-brandBlue">
+                    <select id="userProviderFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white outline-none">
+                        <option value="all">الكل</option>
+                        <option value="google">جوجل فقط</option>
+                        <option value="facebook">فيسبوك فقط</option>
+                    </select>
+                    <button type="button" id="exportUsersCsvBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold cursor-pointer"><i class="fa-solid fa-file-csv ml-1"></i>تصدير CSV</button>
+                    <button type="button" id="refreshUsersBtn" class="text-xs font-bold text-brandBlue hover:underline cursor-pointer"><i class="fa-solid fa-rotate ml-1"></i>تحديث</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm">
+                    <thead class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3">المستخدم</th>
+                            <th class="px-4 py-3">البريد الإلكتروني</th>
+                            <th class="px-4 py-3">طريقة الدخول</th>
+                            <th class="px-4 py-3">الاشتراك</th>
+                            <th class="px-4 py-3">الحالة</th>
+                            <th class="px-4 py-3">آخر دخول</th>
+                            <th class="px-4 py-3 text-center">إجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminUsersTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 3. طلبات الدفع -->
+        <section id="paymentsTab" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-money-bill-transfer text-vodafoneRed"></i><h2 class="font-bold text-slate-800 text-base">طلبات الدفع عبر فودافون كاش</h2></div>
+                <div class="flex items-center gap-2">
+                    <select id="paymentStatusFilter" class="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-bold bg-white outline-none">
+                        <option value="all">كل الحالات</option>
+                        <option value="قيد المراجعة">قيد المراجعة</option>
+                        <option value="مفعل">مفعل</option>
+                        <option value="مرفوض">مرفوض</option>
+                        <option value="ملغي">ملغي</option>
+                    </select>
+                    <button type="button" id="refreshPaymentsBtn" class="text-xs font-bold text-brandBlue hover:underline cursor-pointer"><i class="fa-solid fa-rotate ml-1"></i>تحديث</button>
+                </div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="w-full text-right text-sm">
+                    <thead class="bg-slate-50 text-slate-500 text-xs font-bold border-b border-slate-200">
+                        <tr>
+                            <th class="px-4 py-3">المستخدم</th>
+                            <th class="px-4 py-3">الباقة / المبلغ</th>
+                            <th class="px-4 py-3">رقم المحوّل / المرجع</th>
+                            <th class="px-4 py-3">الحالة</th>
+                            <th class="px-4 py-3 text-center">قرار الأدمن</th>
+                        </tr>
+                    </thead>
+                    <tbody id="adminPaymentsTable" class="divide-y divide-slate-100"></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- 4. سجل النشر -->
+        <section id="logsTab" class="tab-content hidden bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+            <div class="px-5 py-4 bg-slate-50 border-b border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2"><i class="fa-solid fa-clock-rotate-left text-brandIndigo"></i><h2 class="font-bold text-slate-800 text-base">سجل عمليات النشر</h2></div>
+                <button type="button" id="clearLogsBtn" class="text-xs font-bold text-rose-600 hover:underline cursor-pointer"><i class="fa-regular fa-trash-can ml-1"></i>مسح السجل</button>
+            </div>
+            <div id="adminLogsList" class="p-4 space-y-2 max-h-[500px] overflow-y-auto"></div>
+        </section>
+
+        <!-- 5. الإعدادات -->
+        <section id="settingsTab" class="tab-content hidden grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-lock text-brandIndigo"></i><span>أمان لوحة الأدمن</span></h3>
+                <form id="changePasswordForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">كلمة المرور الجديدة</label>
+                        <input type="password" id="newAdminPass" required minlength="4" placeholder="أدخل كلمة مرور قوية" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold outline-none focus:border-brandIndigo">
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brandIndigo hover:bg-indigo-700 text-white text-xs font-extrabold cursor-pointer">حفظ كلمة المرور الجديدة</button>
+                </form>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-4">
+                <h3 class="font-bold text-slate-800 text-base flex items-center gap-2"><i class="fa-solid fa-sliders text-brandBlue"></i><span>إعدادات الدفع والنظام</span></h3>
+                <form id="systemSettingsForm" class="space-y-3">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">رقم فودافون كاش المعتمد</label>
+                        <input type="text" id="settingVfNumber" dir="ltr" placeholder="01041987177" class="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm font-bold text-left outline-none focus:border-brandBlue">
+                    </div>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-brandBlue hover:bg-blue-700 text-white text-xs font-extrabold cursor-pointer">حفظ الإعدادات</button>
+                </form>
+                <div class="pt-4 border-t border-slate-100">
+                    <button type="button" id="resetAllDataBtn" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 text-xs font-bold border border-rose-200 cursor-pointer"><i class="fa-solid fa-triangle-exclamation ml-1"></i>إعادة ضبط المصنع للبيانات المحلية</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <div id="toastBox" class="fixed bottom-5 left-5 z-50 hidden bg-slate-900 text-white px-4 py-3 rounded-xl shadow-2xl border border-slate-700 items-center gap-2.5 text-sm font-bold">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i><span id="toastMessage">تم بنجاح</span>
+    </div>
+
+    <script>
+        (function() {
+            const STORAGE_KEY = 'nashr_plus_groups_v2';
+            const PAYMENTS_KEY = 'nashr_plus_payments';
+            const LOGS_KEY = 'nashr_logs';
+            const USERS_KEY = 'nashr_plus_users';
+            const ADMIN_PASS_KEY = 'nashr_admin_password';
+            const ADMIN_SESSION_KEY = 'nashr_admin_logged_in';
+            const SETTINGS_KEY = 'nashr_plus_settings';
+
+            const platformMeta = {
+                facebook: { label: 'فيسبوك', icon: 'fa-brands fa-facebook', color: 'text-blue-600' },
+                telegram: { label: 'تليجرام', icon: 'fa-brands fa-telegram', color: 'text-sky-500' },
+                whatsapp: { label: 'واتساب', icon: 'fa-brands fa-whatsapp', color: 'text-emerald-600' },
+                linkedin: { label: 'لينكدإن', icon: 'fa-brands fa-linkedin', color: 'text-blue-700' }
+            };
+
+            const defaultGroups = [
+                { id: 101, name: 'جروب التسويق الإلكتروني والتجارة', platform: 'facebook', members: '125K عضو', url: 'https://www.facebook.com/groups/', imageUrl: '', checked: true, status: 'active' },
+                { id: 102, name: 'عقارات القاهرة الجديدة والتجمع', platform: 'facebook', members: '89K عضو', url: 'https://www.facebook.com/groups/', imageUrl: '', checked: true, status: 'active' },
+                { id: 103, name: 'قناة العروض اليومية', platform: 'telegram', members: '18K مشترك', url: 'https://t.me/', imageUrl: '', checked: false, status: 'active' },
+                { id: 104, name: 'جروب عملاء VIP', platform: 'whatsapp', members: '450 عضو', url: '', imageUrl: '', checked: false, status: 'active' }
+            ];
+
+            let groups = [], payments = [], users = [], toastTimer = null;
+
+            function escapeHtml(str) {
+                return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+            }
+            function showToast(msg) {
+                const box = document.getElementById('toastBox');
+                document.getElementById('toastMessage').textContent = msg;
+                box.classList.remove('hidden'); box.classList.add('flex');
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => { box.classList.add('hidden'); box.classList.remove('flex'); }, 2800);
+            }
+
+            // Auth للأدمن
+            function checkAdminAuth() {
+                const overlay = document.getElementById('adminLoginOverlay');
+                if (sessionStorage.getItem(ADMIN_SESSION_KEY) === 'true') overlay.classList.add('hidden');
+                else overlay.classList.remove('hidden');
+            }
+
+            // Groups
+            function loadGroups() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEY);
+                    if (raw) { const p = JSON.parse(raw); if (Array.isArray(p)) { groups = p; return; } }
+                } catch {}
+                groups = defaultGroups.map(g => ({ ...g })); saveGroups();
+            }
+            function saveGroups() { localStorage.setItem(STORAGE_KEY, JSON.stringify(groups)); renderGroups(); }
+            window.adminSetRemoteGroups = list => {
+                if (Array.isArray(list)) {
+                    groups = list;
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(groups));
+                    renderGroups();
+                }
+            };
+            function renderGroups() {
+                const q = (document.getElementById('groupSearchInput').value || '').trim().toLowerCase();
+                const pf = document.getElementById('groupPlatformFilter').value;
+                document.getElementById('statTotalGroups').textContent = groups.length;
+                document.getElementById('statActiveGroups').textContent = groups.filter(g => g.status !== 'suspended').length;
+                const filtered = groups.filter(g => (pf === 'all' || g.platform === pf) && (!q || g.name.toLowerCase().includes(q)));
+                const tbody = document.getElementById('adminGroupsTable');
+                if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-xs text-slate-400 font-semibold">لا توجد جروبات مطابقة</td></tr>`; return; }
+                tbody.innerHTML = filtered.map(g => {
+                    const m = platformMeta[g.platform] || platformMeta.facebook;
+                    const active = g.status !== 'suspended';
+                    return `<tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3 font-bold text-slate-800"><div>${escapeHtml(g.name)}</div>${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" class="text-[11px] font-semibold text-brandBlue hover:underline" dir="ltr">فتح الرابط</a>` : ''}</td>
+                        <td class="px-4 py-3 text-xs font-bold"><i class="${m.icon} ${m.color} ml-1"></i>${m.label}</td>
+                        <td class="px-4 py-3 text-xs font-semibold text-slate-600">${escapeHtml(g.members || '-')}</td>
+                        <td class="px-4 py-3"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${active ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${active ? 'نشط' : 'موقوف'}</span></td>
+                        <td class="px-4 py-3 text-center"><div class="inline-flex items-center gap-1">
+                            <button type="button" class="edit-group-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-indigo-50 text-indigo-700 hover:bg-indigo-100 cursor-pointer" data-id="${g.id}" title="تعديل"><i class="fa-solid fa-pen"></i></button>
+                            <button type="button" class="toggle-group-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${active ? 'bg-amber-50 text-amber-700 hover:bg-amber-100' : 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100'} cursor-pointer" data-id="${g.id}">${active ? 'إيقاف' : 'تفعيل'}</button>
+                            <button type="button" class="delete-group-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer" data-id="${g.id}" title="حذف"><i class="fa-regular fa-trash-can"></i></button>
+                        </div></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // Users
+            function loadLocalUsers() {
+                try { const r = localStorage.getItem(USERS_KEY); if (r) users = JSON.parse(r) || []; } catch {}
+                renderUsers();
+            }
+            function renderUsers() {
+                const q = (document.getElementById('userSearchInput').value || '').trim().toLowerCase();
+                const pf = document.getElementById('userProviderFilter').value;
+                document.getElementById('tabUsersCount').textContent = users.length;
+                document.getElementById('statTotalUsers').textContent = users.length;
+                const filtered = users.filter(u => (pf === 'all' || u.provider === pf) && (!q || (u.name || '').toLowerCase().includes(q) || (u.email || '').toLowerCase().includes(q)));
+                const tbody = document.getElementById('adminUsersTable');
+                if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="7" class="text-center py-8 text-xs text-slate-400 font-semibold">لا توجد حسابات مسجلة مطابقة</td></tr>`; return; }
+                tbody.innerHTML = filtered.map(u => {
+                    const isFb = u.provider === 'facebook';
+                    const badge = isFb
+                        ? `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-100 text-blue-700"><i class="fa-brands fa-facebook"></i>Facebook</span>`
+                        : `<span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-red-50 text-red-600"><i class="fa-brands fa-google"></i>Google</span>`;
+                    const banned = !!u.banned;
+                    const activeSub = payments.find(p => p.userEmail && u.email && p.userEmail.toLowerCase() === u.email.toLowerCase() && p.status === 'مفعل');
+                    const subBadge = activeSub
+                        ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold bg-indigo-100 text-indigo-700"><i class="fa-solid fa-crown text-amber-500"></i>${escapeHtml(activeSub.plan)}</span>`
+                        : `<span class="text-[11px] font-semibold text-slate-400">مجاني</span>`;
+                    const dateStr = u.lastLogin ? new Date(u.lastLogin).toLocaleString('ar-EG', { dateStyle: 'short', timeStyle: 'short' }) : '-';
+                    const avatar = u.photoURL || 'https://placehold.co/40x40/4f46e5/FFFFFF?text=' + encodeURIComponent((u.name || 'U').charAt(0));
+                    return `<tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3"><div class="flex items-center gap-2.5"><img src="${escapeHtml(avatar)}" class="w-8 h-8 rounded-full object-cover border border-slate-200"><span class="font-bold text-slate-800 text-xs">${escapeHtml(u.name || 'مستخدم')}</span></div></td>
+                        <td class="px-4 py-3 text-xs font-mono text-slate-600">${escapeHtml(u.email || '-')}</td>
+                        <td class="px-4 py-3">${badge}</td>
+                        <td class="px-4 py-3">${subBadge}</td>
+                        <td class="px-4 py-3"><span class="text-[11px] font-bold px-2 py-0.5 rounded-full ${banned ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">${banned ? 'محظور' : 'نشط'}</span></td>
+                        <td class="px-4 py-3 text-xs text-slate-500 font-mono">${escapeHtml(dateStr)}</td>
+                        <td class="px-4 py-3 text-center"><div class="inline-flex items-center gap-1">
+                            ${activeSub ? `<button type="button" class="cancel-sub-user-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-600 text-white hover:bg-rose-700 cursor-pointer" data-email="${escapeHtml(u.email)}">إلغاء الاشتراك</button>` : ''}
+                            <button type="button" class="ban-user-btn px-2 py-1 rounded-lg text-[11px] font-bold ${banned ? 'bg-emerald-50 text-emerald-700 hover:bg-emerald-100' : 'bg-amber-50 text-amber-700 hover:bg-amber-100'} cursor-pointer" data-uid="${escapeHtml(u.uid)}">${banned ? 'فك حظر' : 'حظر'}</button>
+                            <button type="button" class="del-user-btn px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-50 text-rose-600 hover:bg-rose-100 cursor-pointer" data-uid="${escapeHtml(u.uid)}"><i class="fa-regular fa-trash-can"></i></button>
+                        </div></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // Payments
+            function loadLocalPayments() {
+                try { const r = localStorage.getItem(PAYMENTS_KEY); if (r) payments = JSON.parse(r) || []; } catch {}
+                renderPayments();
+            }
+            function renderPayments() {
+                const sf = document.getElementById('paymentStatusFilter').value;
+                document.getElementById('statPendingPayments').textContent = payments.filter(p => p.status === 'قيد المراجعة').length;
+                const filtered = sf === 'all' ? payments : payments.filter(p => p.status === sf);
+                const tbody = document.getElementById('adminPaymentsTable');
+                if (!filtered.length) { tbody.innerHTML = `<tr><td colspan="5" class="text-center py-8 text-xs text-slate-400 font-semibold">لا توجد طلبات دفع</td></tr>`; return; }
+                tbody.innerHTML = filtered.map(p => {
+                    const cls = p.status === 'مفعل' ? 'bg-emerald-100 text-emerald-700' : (p.status === 'مرفوض' || p.status === 'ملغي') ? 'bg-rose-100 text-rose-700' : 'bg-amber-100 text-amber-700';
+                    return `<tr class="hover:bg-slate-50 transition">
+                        <td class="px-4 py-3"><div class="font-bold text-slate-800 text-xs">${escapeHtml(p.userName || 'زائر')}</div><div class="text-[11px] text-slate-500 font-mono">${escapeHtml(p.userEmail || '-')}</div></td>
+                        <td class="px-4 py-3 text-xs font-bold"><span class="text-brandIndigo">${escapeHtml(p.plan)}</span> • ${escapeHtml(p.amount)} ج.م</td>
+                        <td class="px-4 py-3 text-xs font-mono"><div>${escapeHtml(p.senderPhone)}</div><div class="text-[11px] text-slate-500">مرجع: ${escapeHtml(p.referenceId)}</div></td>
+                        <td class="px-4 py-3"><span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${cls}">${escapeHtml(p.status)}</span></td>
+                        <td class="px-4 py-3 text-center"><div class="inline-flex items-center gap-1.5">
+                            <button type="button" class="pay-action-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600 hover:bg-emerald-700 text-white cursor-pointer" data-id="${escapeHtml(p.firestoreId || p.id)}" data-status="مفعل">تفعيل</button>
+                            <button type="button" class="pay-action-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-rose-600 hover:bg-rose-700 text-white cursor-pointer" data-id="${escapeHtml(p.firestoreId || p.id)}" data-status="ملغي">إلغاء</button>
+                            <button type="button" class="pay-action-btn px-2.5 py-1 rounded-lg text-[11px] font-bold bg-slate-600 hover:bg-slate-700 text-white cursor-pointer" data-id="${escapeHtml(p.firestoreId || p.id)}" data-status="مرفوض">رفض</button>
+                        </div></td>
+                    </tr>`;
+                }).join('');
+            }
+
+            // Logs
+            function renderLogs() {
+                let logs = [];
+                try { logs = JSON.parse(localStorage.getItem(LOGS_KEY) || '[]'); } catch {}
+                document.getElementById('statLogs').textContent = logs.length;
+                const container = document.getElementById('adminLogsList');
+                if (!logs.length) { container.innerHTML = `<div class="text-center py-8 text-xs text-slate-400 font-semibold">لا توجد عمليات نشر مسجلة بعد</div>`; return; }
+                container.innerHTML = logs.map(l => `<div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-3 text-xs">
+                    <div><strong class="text-slate-800">${escapeHtml(l.group)}</strong><span class="text-slate-500 mr-2">(${escapeHtml(l.platform)} • فاصل ${escapeHtml(l.delay)}ث)</span></div>
+                    <div class="flex items-center gap-2 shrink-0"><span class="font-bold px-2 py-0.5 rounded-full ${l.status === 'success' ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'}">${l.status === 'success' ? 'ناجح' : 'ملغي'}</span><span class="text-slate-400 font-mono">${escapeHtml(l.time)}</span></div>
+                </div>`).join('');
+            }
+
+            function exportUsersToCsv() {
+                if (!users.length) return showToast('لا توجد حسابات للتصدير');
+                const rows = [['الاسم', 'البريد الإلكتروني', 'المنصة', 'الحالة', 'آخر دخول']];
+                users.forEach(u => rows.push([u.name || '', u.email || '', u.provider || '', u.banned ? 'محظور' : 'نشط', u.lastLogin || '']));
+                const csv = '\uFEFF' + rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
+                const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+                const a = document.createElement('a');
+                a.href = URL.createObjectURL(blob); a.download = 'nashr_users.csv'; a.click();
+                showToast('تم تصدير الحسابات بنجاح');
+            }
+
+            window.adminSetRemoteUsers = list => { if (Array.isArray(list) && list.length) { users = list; renderUsers(); } };
+            window.adminSetRemotePayments = list => { if (Array.isArray(list)) { payments = list; renderPayments(); } };
+
+            document.addEventListener('DOMContentLoaded', () => {
+                checkAdminAuth(); loadGroups(); loadLocalUsers(); loadLocalPayments(); renderLogs();
+                try {
+                    const s = JSON.parse(localStorage.getItem(SETTINGS_KEY) || '{}');
+                    if (s.vfNumber) document.getElementById('settingVfNumber').value = s.vfNumber;
+                } catch {}
+
+                // Login / Logout
+                document.getElementById('adminLoginForm').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const savedPass = localStorage.getItem(ADMIN_PASS_KEY) || 'admin123';
+                    if (document.getElementById('adminPasswordInput').value === savedPass) {
+                        sessionStorage.setItem(ADMIN_SESSION_KEY, 'true');
+                        document.getElementById('loginErrorMsg').classList.add('hidden');
+                        checkAdminAuth(); showToast('أهلاً بك يا أدمن!');
+                    } else { document.getElementById('loginErrorMsg').classList.remove('hidden'); }
+                });
+                document.getElementById('adminLogoutBtn').addEventListener('click', () => {
+                    sessionStorage.removeItem(ADMIN_SESSION_KEY);
+                    document.getElementById('adminPasswordInput').value = '';
+                    checkAdminAuth();
+                });
+
+                // Tabs
+                document.querySelectorAll('.tab-btn').forEach(btn => btn.addEventListener('click', () => {
+                    document.querySelectorAll('.tab-btn').forEach(b => b.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-white text-slate-600 hover:bg-slate-100 border border-slate-200 cursor-pointer');
+                    btn.className = 'tab-btn px-4 py-2 rounded-xl text-sm font-bold bg-brandDark text-white shadow cursor-pointer';
+                    document.querySelectorAll('.tab-content').forEach(s => s.classList.add('hidden'));
+                    document.getElementById(btn.dataset.tab).classList.remove('hidden');
+                }));
+
+                // Groups Form & Actions
+                const resetGroupForm = () => {
+                    document.getElementById('addGroupForm').reset();
+                    document.getElementById('editGroupId').value = '';
+                    document.getElementById('groupFormTitle').textContent = 'إضافة جروب جديد';
+                    document.getElementById('saveGroupBtn').innerHTML = '<i class="fa-solid fa-plus"></i><span>إضافة ونشر للمستخدمين</span>';
+                    document.getElementById('cancelEditGroupBtn').classList.add('hidden');
+                };
+                document.getElementById('cancelEditGroupBtn').addEventListener('click', resetGroupForm);
+                document.getElementById('addGroupForm').addEventListener('submit', e => {
+                    e.preventDefault();
+                    const editId = document.getElementById('editGroupId').value;
+                    const data = {
+                        name: document.getElementById('gName').value.trim(),
+                        platform: document.getElementById('gPlatform').value,
+                        members: document.getElementById('gMembers').value.trim() || 'جروب معتمد',
+                        url: document.getElementById('gUrl').value.trim()
+                    };
+                    if (editId) {
+                        const idx = groups.findIndex(g => String(g.id) === editId);
+                        if (idx >= 0) {
+                            groups[idx] = { ...groups[idx], ...data };
+                            if (typeof window.saveGroupToFirestore === 'function') window.saveGroupToFirestore(groups[idx]);
+                        }
+                        showToast('تم تعديل الجروب ومزامنته أونلاين');
+                    } else {
+                        const newGroup = { id: Date.now(), ...data, imageUrl: '', checked: false, status: 'active' };
+                        groups.unshift(newGroup);
+                        if (typeof window.saveGroupToFirestore === 'function') window.saveGroupToFirestore(newGroup);
+                        showToast('تمت إضافة الجروب ونشره لكل المستخدمين أونلاين');
+                    }
+                    saveGroups(); resetGroupForm();
+                });
+                document.getElementById('adminGroupsTable').addEventListener('click', e => {
+                    const editBtn = e.target.closest('.edit-group-btn');
+                    if (editBtn) {
+                        const g = groups.find(i => i.id === Number(editBtn.dataset.id));
+                        if (!g) return;
+                        document.getElementById('editGroupId').value = g.id;
+                        document.getElementById('gName').value = g.name;
+                        document.getElementById('gPlatform').value = g.platform;
+                        document.getElementById('gMembers').value = g.members || '';
+                        document.getElementById('gUrl').value = g.url || '';
+                        document.getElementById('groupFormTitle').textContent = 'تعديل الجروب';
+                        document.getElementById('saveGroupBtn').innerHTML = '<i class="fa-solid fa-floppy-disk"></i><span>حفظ التعديلات</span>';
+                        document.getElementById('cancelEditGroupBtn').classList.remove('hidden');
+                        return;
+                    }
+                    const toggleBtn = e.target.closest('.toggle-group-btn');
+                    if (toggleBtn) {
+                        const g = groups.find(i => i.id === Number(toggleBtn.dataset.id));
+                        if (g) {
+                            g.status = g.status === 'suspended' ? 'active' : 'suspended';
+                            if (typeof window.saveGroupToFirestore === 'function') window.saveGroupToFirestore(g);
+                            saveGroups();
+                            showToast(g.status === 'active' ? 'تم تفعيل الجروب أونلاين' : 'تم إيقاف الجروب أونلاين');
+                        }
+                        return;
+                    }
+                    const delBtn = e.target.closest('.delete-group-btn');
+                    if (delBtn) {
+                        const gid = delBtn.dataset.id;
+                        groups = groups.filter(i => String(i.id) !== String(gid));
+                        if (typeof window.deleteGroupFromFirestore === 'function') window.deleteGroupFromFirestore(gid);
+                        saveGroups();
+                        showToast('تم حذف الجروب من عند جميع المستخدمين');
+                    }
+                });
+                document.getElementById('groupSearchInput').addEventListener('input', renderGroups);
+                document.getElementById('groupPlatformFilter').addEventListener('change', renderGroups);
+
+                // Users Actions
+                document.getElementById('adminUsersTable').addEventListener('click', e => {
+                    const cancelSubBtn = e.target.closest('.cancel-sub-user-btn');
+                    if (cancelSubBtn) {
+                        const email = cancelSubBtn.dataset.email;
+                        let changed = false;
+                        payments.forEach(p => {
+                            if (p.userEmail && p.userEmail.toLowerCase() === email.toLowerCase() && p.status === 'مفعل') {
+                                p.status = 'ملغي';
+                                if (typeof window.updatePaymentInFirestore === 'function' && p.firestoreId) {
+                                    window.updatePaymentInFirestore(p.firestoreId, 'ملغي');
+                                }
+                                changed = true;
+                            }
+                        });
+                        if (changed) {
+                            localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
+                            renderPayments();
+                            renderUsers();
+                            showToast('تم إلغاء الاشتراك وإعادة المستخدم للباقة المجانية');
+                        }
+                        return;
+                    }
+                    const banBtn = e.target.closest('.ban-user-btn');
+                    if (banBtn) {
+                        const u = users.find(i => i.uid === banBtn.dataset.uid);
+                        if (u) {
+                            u.banned = !u.banned;
+                            localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                            if (typeof window.updateUserBanInFirestore === 'function') window.updateUserBanInFirestore(u.uid, u.banned);
+                            renderUsers(); showToast(u.banned ? 'تم حظر المستخدم' : 'تم فك الحظر عن المستخدم');
+                        }
+                        return;
+                    }
+                    const delBtn = e.target.closest('.del-user-btn');
+                    if (delBtn) {
+                        users = users.filter(i => i.uid !== delBtn.dataset.uid);
+                        localStorage.setItem(USERS_KEY, JSON.stringify(users));
+                        if (typeof window.deleteUserInFirestore === 'function') window.deleteUserInFirestore(delBtn.dataset.uid);
+                        renderUsers(); showToast('تم حذف المستخدم');
+                    }
+                });
+                document.getElementById('userSearchInput').addEventListener('input', renderUsers);
+                document.getElementById('userProviderFilter').addEventListener('change', renderUsers);
+                document.getElementById('refreshUsersBtn').addEventListener('click', loadLocalUsers);
+                document.getElementById('exportUsersCsvBtn').addEventListener('click', exportUsersToCsv);
+
+                // Payments Actions
+                document.getElementById('adminPaymentsTable').addEventListener('click', e => {
+                    const btn = e.target.closest('.pay-action-btn');
+                    if (!btn) return;
+                    const t = payments.find(p => String(p.firestoreId || p.id) === String(btn.dataset.id));
+                    if (t) {
+                        t.status = btn.dataset.status;
+                        localStorage.setItem(PAYMENTS_KEY, JSON.stringify(payments));
+                        renderPayments();
+                        renderUsers();
+                        if (typeof window.updatePaymentInFirestore === 'function' && t.firestoreId) window.updatePaymentInFirestore(t.firestoreId, t.status);
+                        showToast(`تم تحديث الطلب إلى: ${t.status}`);
+                    }
+                });
+                document.getElementById('paymentStatusFilter').addEventListener('change', renderPayments);
+                document.getElementById('refreshPaymentsBtn').addEventListener('click', loadLocalPayments);
+
+                // Logs & Settings
+                document.getElementById('clearLogsBtn').addEventListener('click', () => { localStorage.removeItem(LOGS_KEY); renderLogs(); showToast('تم مسح سجل النشر'); });
+                document.getElementById('changePasswordForm').addEventListener('submit', e => {
+                    e.preventDefault();
+                    localStorage.setItem(ADMIN_PASS_KEY, document.getElementById('newAdminPass').value);
+                    e.target.reset(); showToast('تم تحديث كلمة مرور الأدمن');
+                });
+                document.getElementById('systemSettingsForm').addEventListener('submit', e => {
+                    e.preventDefault();
+                    localStorage.setItem(SETTINGS_KEY, JSON.stringify({ vfNumber: document.getElementById('settingVfNumber').value.trim() }));
+                    showToast('تم حفظ إعدادات النظام');
+                });
+                document.getElementById('resetAllDataBtn').addEventListener('click', () => {
+                    if (!confirm('متأكد من مسح كل البيانات المحلية وإعادة الضبط؟')) return;
+                    localStorage.removeItem(STORAGE_KEY); localStorage.removeItem(PAYMENTS_KEY); localStorage.removeItem(LOGS_KEY); localStorage.removeItem(USERS_KEY);
+                    loadGroups(); loadLocalUsers(); loadLocalPayments(); renderLogs(); showToast('تمت إعادة ضبط البيانات المحلية');
+                });
+
+                window.addEventListener('storage', e => {
+                    if (e.key === STORAGE_KEY) { loadGroups(); renderGroups(); }
+                    if (e.key === USERS_KEY) { loadLocalUsers(); }
+                    if (e.key === PAYMENTS_KEY) { loadLocalPayments(); }
+                    if (e.key === LOGS_KEY) { renderLogs(); }
+                });
+            });
+        })();
+    </script>
+
+    <!-- Firebase Firestore Sync -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, query, orderBy, onSnapshot, doc, setDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyCmDfjExtn4fErDb4Ar5BE_93A2woE3Qmo",
+            authDomain: "reda-emad-6fdf5.firebaseapp.com",
+            projectId: "reda-emad-6fdf5",
+            storageBucket: "reda-emad-6fdf5.firebasestorage.app",
+            messagingSenderId: "963818844767",
+            appId: "1:963818844767:web:976dfa033ca2661c8b61ea",
+            measurementId: "G-01FMVJWX6J"
+        };
+
+        try {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+
+            onSnapshot(query(collection(db, 'payments'), orderBy('createdAt', 'desc')), snap => {
+                const list = snap.docs.map(d => ({ firestoreId: d.id, ...d.data() }));
+                if (typeof window.adminSetRemotePayments === 'function' && list.length) window.adminSetRemotePayments(list);
+            });
+            onSnapshot(query(collection(db, 'users'), orderBy('lastLogin', 'desc')), snap => {
+                const ulist = snap.docs.map(d => ({ uid: d.id, ...d.data() }));
+                if (typeof window.adminSetRemoteUsers === 'function' && ulist.length) window.adminSetRemoteUsers(ulist);
+            });
+
+            window.updatePaymentInFirestore = async (id, status) => { try { await updateDoc(doc(db, 'payments', id), { status }); } catch {} };
+            window.updateUserBanInFirestore = async (uid, banned) => { try { await updateDoc(doc(db, 'users', uid), { banned }); } catch {} };
+            window.deleteUserInFirestore = async (uid) => { try { await deleteDoc(doc(db, 'users', uid)); } catch {} };
+
+            // مزامنة الجروبات الحية مع Firestore
+            onSnapshot(collection(db, 'groups'), snap => {
+                if (!snap.empty) {
+                    const glist = snap.docs.map(d => ({ ...d.data(), id: Number(d.id) || d.id }));
+                    glist.sort((a, b) => (Number(b.id) || 0) - (Number(a.id) || 0));
+                    if (typeof window.adminSetRemoteGroups === 'function') window.adminSetRemoteGroups(glist);
+                }
+            });
+            window.saveGroupToFirestore = async (g) => {
+                try { await setDoc(doc(db, 'groups', String(g.id)), g); } catch (e) { console.warn('Group save error:', e); }
+            };
+            window.deleteGroupFromFirestore = async (gid) => {
+                try { await deleteDoc(doc(db, 'groups', String(gid))); } catch (e) { console.warn('Group delete error:', e); }
+            };
+        } catch (err) { console.warn('Firebase skipped:', err); }
+    </script>
+</body>
+</html>
